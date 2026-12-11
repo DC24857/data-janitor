@@ -1,0 +1,83 @@
+# data-janitor Configuration Template
+# Copy this file and customize for your needs
+
+# Null value handling
+null_handling:
+  # Strategy: drop (remove rows), fill (replace with value), interpolate (for numeric)
+  strategy: "drop"
+  # Value to use when strategy is 'fill' (supports numbers, strings, booleans)
+  fill_value: null
+  # Specific columns to apply null handling (null = all columns)
+  columns: null
+  # Drop rows where null ratio exceeds this threshold (0.0 to 1.0)
+  threshold: 0.5
+
+# Date parsing configuration
+date_parsing:
+  enabled: true
+  # List of date formats to try (in order)
+  formats:
+    - "%Y-%m-%d"
+    - "%d/%m/%Y"
+    "%m/%d/%Y"
+    - "%Y/%m/%d"
+    - "%d-%m-%Y"
+    - "%m-%d-%Y"
+    - "%Y%m%d"
+    - "%d.%m.%Y"
+    - "%Y-%m-%d %H:%M:%S"
+    - "%d/%m/%Y %H:%M:%S"
+    - "%Y-%m-%dT%H:%M:%S"
+  # Specific columns to parse as dates (null = auto-detect string columns)
+  columns: null
+  # Interpret ambiguous dates as day-first (DD/MM/YYYY)
+  dayfirst: true
+  # Interpret ambiguous dates as year-first (YYYY/MM/DD)
+  yearfirst: false
+  # How to handle parsing errors: coerce (set to null), raise, ignore
+  errors: "coerce"
+
+# Duplicate handling
+duplicate_handling:
+  enabled: true
+  # Columns to consider for duplicate detection (null = all columns)
+  subset: null
+  # Which duplicate to keep: first, last, any, none
+  keep: "first"
+
+# Type inference and coercion
+type_inference:
+  enabled: true
+  # Force specific columns to numeric
+  numeric_columns: null
+  # Force specific columns to categorical
+  categorical_columns: null
+  # Force specific columns to boolean
+  boolean_columns: null
+  # Force specific columns to string
+  string_columns: null
+
+# Output configuration
+output:
+  # Output formats to generate
+  formats:
+    - "parquet"
+    - "csv"
+  # CSV delimiter
+  csv_delimiter: ","
+  # Parquet compression: snappy, gzip, brotli, lz4, zstd
+  parquet_compression: "snappy"
+  # Include row index in output
+  include_index: false
+
+# Quality report configuration
+report:
+  enabled: true
+  # Custom report output path (null = auto-generate)
+  output_path: null
+  # Include sample rows in report
+  include_samples: true
+  # Number of sample rows to include
+  sample_size: 5
+  # Include schema information in report
+  include_schema: true

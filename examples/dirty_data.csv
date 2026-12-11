@@ -1,0 +1,26 @@
+id,name,email,age,salary,hire_date,department,active,score,notes
+1,John Doe,john@example.com,30,50000,2020-01-15,Engineering,True,85.5,"Good employee"
+2,Jane Smith,jane@example.com,25,60000,15/03/2021,Marketing,True,92.0,"Top performer"
+3,Bob Johnson,bob@example.com,35,55000,2020-05-20,Engineering,False,78.5,
+4,Alice Brown,alice@example.com,28,65000,10/12/2019,Sales,True,88.0,"Needs training"
+5,Charlie Wilson,charlie@example.com,32,52000,2021-08-10,Engineering,True,90.5,
+6,John Doe,john@example.com,30,50000,2020-01-15,Engineering,True,85.5,"Good employee"
+7,Jane Smith,jane.smith@example.com,25,60000,2021-03-15,Marketing,True,92.0,"Top performer"
+8,,david@example.com,40,70000,2019-11-05,HR,True,82.0,"New hire"
+9,Eve Davis,eve@example.com,,58000,2020-07-22,Sales,True,87.0,
+10,Frank Miller,frank@example.com,45,,2018-09-30,Engineering,False,75.5,"Retiring soon"
+11,Grace Lee,grace@example.com,29,62000,invalid-date,Marketing,True,91.0,
+12,Henry Ford,henry@example.com,33,54000,2021-02-28,Engineering,True,89.0,"Promoted"
+13,Iris Chen,iris@example.com,27,59000,12/01/2022,Sales,True,86.5,
+14,Jack Wilson,jack@example.com,31,51000,2020-11-11,Engineering,True,84.0,
+15,,karen@example.com,26,57000,2021-06-18,HR,True,93.0,"Excellent"
+16,Leo Martinez,leo@example.com,38,68000,2019-04-25,Engineering,False,77.0,
+17,Mia Garcia,mia@example.com,24,53000,2022-01-10,Marketing,True,94.0,"Intern"
+18,Noah Kim,noah@example.com,36,61000,2020-08-14,Sales,True,83.5,
+19,Olivia White,olivia@example.com,34,63000,2021-09-09,Engineering,True,90.0,
+20,Paul Brown,paul@example.com,29,56000,2020-03-03,Marketing,True,88.5,
+21,Quinn Taylor,quinn@example.com,30,50000,2020-01-15,Engineering,True,85.5,"Good employee"
+22,,rachel@example.com,28,60000,2021-04-20,Sales,True,89.0,
+23,Steve Jobs,steve@example.com,56,,2015-01-01,Engineering,True,95.0,"Founder"
+24,Tina Turner,tina@example.com,39,72000,2018-06-15,HR,True,81.0,"Manager"
+25,Usher Raymond,usher@example.com,44,75000,2017-03-22,Engineering,True,96.0,
