@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import yaml
 
-from data_janitor.config import CleaningConfig, NullHandlingConfig
+from data_janitor.config import CleaningConfig, CleaningResult, NullHandlingConfig
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class TestNullHandlingConfig:
@@ -19,20 +22,22 @@ class TestNullHandlingConfig:
         assert config.threshold == 0.5
 
     def test_custom_values(self):
-        config = NullHandlingConfig(strategy="fill", fill_value=0, columns=["age"], threshold=0.3)
+        config = NullHandlingConfig(
+            strategy="fill", fill_value=0, columns=["age"], threshold=0.3
+        )
         assert config.strategy == "fill"
         assert config.fill_value == 0
         assert config.columns == ["age"]
         assert config.threshold == 0.3
 
     def test_invalid_strategy(self):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="strategy"):
             NullHandlingConfig(strategy="invalid")
 
     def test_threshold_bounds(self):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="threshold"):
             NullHandlingConfig(threshold=1.5)
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="threshold"):
             NullHandlingConfig(threshold=-0.1)
 
 
@@ -51,8 +56,8 @@ class TestCleaningConfig:
             "output": {"formats": ["csv"]},
         }
         config_file = tmp_path / "test_config.yaml"
-        with open(config_file, "w") as f:
-            yaml.dump(yaml_content, f)
+        with config_file.open("w", encoding="utf-8") as handle:
+            yaml.dump(yaml_content, handle)
 
         config = CleaningConfig.from_yaml(config_file)
         assert config.null_handling.strategy == "fill"
@@ -65,8 +70,8 @@ class TestCleaningConfig:
         output_file = tmp_path / "output_config.yaml"
         config.to_yaml(output_file)
 
-        with open(output_file) as f:
-            loaded = yaml.safe_load(f)
+        with output_file.open(encoding="utf-8") as handle:
+            loaded = yaml.safe_load(handle)
 
         assert loaded["null_handling"]["strategy"] == "drop"
         assert loaded["output"]["formats"] == ["parquet", "csv"]
@@ -74,8 +79,6 @@ class TestCleaningConfig:
 
 class TestCleaningResult:
     def test_creation(self):
-        from data_janitor.config import CleaningResult
-
         result = CleaningResult(
             original_shape=(100, 10),
             cleaned_shape=(90, 10),

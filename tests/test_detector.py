@@ -8,8 +8,6 @@ import polars as pl
 import pytest
 
 from data_janitor.detector import (
-    ColumnProfile,
-    DataQualityReport,
     analyze_dataframe,
     detect_date_format,
     load_data,

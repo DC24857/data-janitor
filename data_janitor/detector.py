@@ -3,10 +3,27 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import polars as pl
+
+CATEGORICAL_MAX_UNIQUE_RATIO = 0.05
+CATEGORICAL_MIN_ROWS = 20
+
+NUMERIC_DTYPES = (
+    pl.Int8,
+    pl.Int16,
+    pl.Int32,
+    pl.Int64,
+    pl.UInt8,
+    pl.UInt16,
+    pl.UInt32,
+    pl.UInt64,
+    pl.Float32,
+    pl.Float64,
+)
 
 
 @dataclass
@@ -61,8 +78,12 @@ DATE_FORMATS = [
 
 
 def detect_date_format(series: pl.Series, sample_size: int = 100) -> list[str]:
-    """Detect possible date formats in a string column."""
-    detected = []
+    """Detect possible date formats in a string column.
+
+    A format is reported when at least one sampled value parses with it, so
+    columns that mix several date styles still report every candidate format.
+    """
+    detected: list[str] = []
     non_null = series.drop_nulls()
 
     if len(non_null) == 0:
@@ -71,22 +92,17 @@ def detect_date_format(series: pl.Series, sample_size: int = 100) -> list[str]:
     sample = non_null.head(min(sample_size, len(non_null))).to_list()
 
     for fmt in DATE_FORMATS:
-        try:
-            parsed_count = 0
-            for val in sample:
-                if val is None:
-                    continue
-                try:
-                    from datetime import datetime
-
-                    datetime.strptime(str(val), fmt)
-                    parsed_count += 1
-                except ValueError:
-                    pass
-            if parsed_count > 0:
-                detected.append(fmt)
-        except Exception:
-            continue
+        parsed_count = 0
+        for val in sample:
+            if val is None:
+                continue
+            try:
+                datetime.strptime(str(val), fmt)
+            except ValueError:
+                continue
+            parsed_count += 1
+        if parsed_count > 0:
+            detected.append(fmt)
 
     return detected
 
@@ -99,6 +115,7 @@ def profile_column(series: pl.Series, sample_size: int = 5) -> ColumnProfile:
     total_count = len(series)
     null_percentage = (null_count / total_count * 100) if total_count > 0 else 0.0
     unique_count = series.n_unique()
+    unique_ratio = unique_count / total_count if total_count > 0 else 0.0
 
     sample_values = series.drop_nulls().head(sample_size).to_list()
 
@@ -111,12 +128,14 @@ def profile_column(series: pl.Series, sample_size: int = 5) -> ColumnProfile:
         sample_values=sample_values,
     )
 
-    if series.dtype in (pl.Int8, pl.Int16, pl.Int32, pl.Int64, pl.UInt8, pl.UInt16, pl.UInt32, pl.UInt64, pl.Float32, pl.Float64):
+    if series.dtype in NUMERIC_DTYPES:
         profile.is_numeric = True
         profile.min_value = series.min()
         profile.max_value = series.max()
-        profile.mean_value = series.mean()
-        profile.std_value = series.std()
+        mean = series.mean()
+        profile.mean_value = float(mean) if mean is not None else None
+        std = series.std()
+        profile.std_value = float(std) if std is not None else None
 
     elif series.dtype == pl.Boolean:
         profile.is_boolean = True
@@ -126,14 +145,16 @@ def profile_column(series: pl.Series, sample_size: int = 5) -> ColumnProfile:
         if date_formats:
             profile.is_date = True
             profile.date_formats_detected = date_formats
-        elif unique_count / total_count < 0.05 and total_count > 20:
-            profile.is_categorical = True
 
     elif series.dtype in (pl.Date, pl.Datetime, pl.Time):
         profile.is_date = True
 
-    # Also check for categorical for non-string types
-    if unique_count / total_count < 0.05 and total_count > 20 and not profile.is_numeric and not profile.is_date:
+    if (
+        total_count > CATEGORICAL_MIN_ROWS
+        and unique_ratio < CATEGORICAL_MAX_UNIQUE_RATIO
+        and not profile.is_numeric
+        and not profile.is_date
+    ):
         profile.is_categorical = True
 
     return profile
@@ -153,7 +174,7 @@ def analyze_dataframe(df: pl.DataFrame, file_path: Path, sample_size: int = 5) -
         report.total_nulls += profile.null_count
 
     duplicate_mask = df.is_duplicated()
-    report.total_duplicates = duplicate_mask.sum()
+    report.total_duplicates = int(duplicate_mask.sum())
     if report.total_duplicates > 0:
         dup_df = df.filter(duplicate_mask).head(10)
         report.duplicate_rows = dup_df.to_dicts()
@@ -168,7 +189,7 @@ def load_data(file_path: str | Path) -> pl.DataFrame:
 
     if suffix == ".csv":
         return pl.read_csv(path, try_parse_dates=False, infer_schema_length=10000)
-    elif suffix in (".xlsx", ".xls"):
+    if suffix in (".xlsx", ".xls"):
         return pl.read_excel(path, infer_schema_length=10000)
-    else:
-        raise ValueError(f"Unsupported file format: {suffix}. Supported: .csv, .xlsx, .xls")
+    msg = f"Unsupported file format: {suffix}. Supported: .csv, .xlsx, .xls"
+    raise ValueError(msg)

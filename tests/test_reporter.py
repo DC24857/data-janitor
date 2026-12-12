@@ -4,11 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
-from data_janitor.config import CleaningConfig, CleaningResult, ReportConfig
+from data_janitor.config import CleaningResult, ReportConfig
 from data_janitor.detector import ColumnProfile, DataQualityReport
-from data_janitor.reporter import generate_markdown_report, generate_config_template, save_report
+from data_janitor.reporter import generate_config_template, generate_markdown_report, save_report
 
 
 class TestGenerateMarkdownReport:
