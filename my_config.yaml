@@ -1,0 +1,45 @@
+null_handling:
+  strategy: drop
+  fill_value: null
+  columns: null
+  threshold: 0.5
+date_parsing:
+  enabled: true
+  formats:
+  - '%Y-%m-%d'
+  - '%d/%m/%Y'
+  - '%m/%d/%Y'
+  - '%Y/%m/%d'
+  - '%d-%m-%Y'
+  - '%m-%d-%Y'
+  - '%Y%m%d'
+  - '%d.%m.%Y'
+  - '%Y-%m-%d %H:%M:%S'
+  - '%d/%m/%Y %H:%M:%S'
+  columns: null
+  dayfirst: true
+  yearfirst: false
+  errors: coerce
+duplicate_handling:
+  enabled: true
+  subset: null
+  keep: first
+type_inference:
+  enabled: true
+  numeric_columns: null
+  categorical_columns: null
+  boolean_columns: null
+  string_columns: null
+output:
+  formats:
+  - parquet
+  - csv
+  csv_delimiter: ','
+  parquet_compression: snappy
+  include_index: false
+report:
+  enabled: true
+  output_path: null
+  include_samples: true
+  sample_size: 5
+  include_schema: true
