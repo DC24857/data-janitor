@@ -6,16 +6,108 @@
 
 A powerful CLI tool for cleaning messy CSV/Excel data with automated quality reports. Built with **Polars** for blazing-fast data processing and **Typer** for a delightful command-line experience.
 
-## Web landing page
+It also ships a **monetizable web application**: drag and drop a dirty CSV, review the errors detected in a preview, and download the clean file. A Stripe paywall gates the bulk exports.
 
-The repository also includes a Flask landing page for a business consulting and accounting office. Start it locally with:
+## Web application
+
+The web app lives in [`webapp/`](webapp/) and is made of two parts:
+
+| Piece | Stack | What it does |
+|-------|-------|--------------|
+| `webapp/` | FastAPI + Polars | API, cleaning pipeline, paywall, Stripe webhooks |
+| `webapp/frontend/` | React + Vite + Tailwind CSS 4 | Drag and drop interface, previews, checkout |
+
+### What it detects
+
+- **Null values** per column, with the exact rows highlighted in the preview
+- **Blank strings** (text that is empty but not a real null)
+- **Surrounding whitespace**
+- **Exact duplicate rows** (reported as the copies that will be removed)
+- **Mixed date formats** per column, naming the dominant format
+- **Values that do not fit the inferred type**
+
+### Run it locally
 
 ```bash
-pip install -r requirements.txt
-python app.py
+# Backend
+pip install -e ".[web]"
+cp .env.example .env
+python -m uvicorn webapp.main:app --reload --port 8000
+
+# Frontend (in another terminal)
+cd webapp/frontend
+npm install
+npm run dev          # http://localhost:5173
 ```
 
-By default, the contact form logs submissions in simulation mode. To deliver messages over SMTP, set `MAIL_SERVER`, `MAIL_PORT`, `MAIL_RECIPIENT`, and `MAIL_SENDER`; optionally set `MAIL_USERNAME` and `MAIL_PASSWORD`. Set a persistent, private `SECRET_KEY` before deploying. The built-in Flask development server is intended for local use, not production.
+The Vite dev server proxies `/api` to the backend. For a production build:
+
+```bash
+cd webapp/frontend && npm run build   # generates webapp/frontend/dist
+python -m uvicorn webapp.main:app --port 8000
+```
+
+FastAPI serves the built frontend, so a single process is enough to run the whole product.
+
+### Plans and the paywall
+
+| | Free | Pro |
+|---|---|---|
+| Upload and preview | ✅ | ✅ |
+| Cleaning options | ✅ | ✅ |
+| Downloads | 3 per month | Unlimited |
+| Formats | CSV | CSV, Parquet, report, ZIP bundle |
+
+Visitors are identified by an HTTP-only cookie, so no account is needed to try the
+product. The plan lives in a small SQLite database (`webapp/storage.py`) that stores
+entitlements and the monthly download count.
+
+### Stripe setup
+
+1. Create a Stripe account and two prices: a one-off **lifetime** price and a
+   **monthly** subscription.
+2. Copy `.env.example` to `.env` and fill in:
+
+   ```bash
+   DJ_STRIPE_SECRET_KEY=sk_live_...
+   DJ_STRIPE_WEBHOOK_SECRET=whsec_...
+   DJ_STRIPE_PRICE_LIFETIME=price_...
+   DJ_STRIPE_PRICE_MONTHLY=price_...
+   DJ_APP_URL=https://tu-dominio.com
+   DJ_COOKIE_SECURE=true
+   ```
+
+3. Point a Stripe webhook at `https://tu-dominio.com/api/billing/webhook` and
+   subscribe to `checkout.session.completed` and `customer.subscription.deleted`.
+
+Until `DJ_STRIPE_SECRET_KEY` is set, the app falls back to a **mock provider** that
+simulates the payment locally, so the whole flow can be tested without an account.
+Never leave it enabled in production.
+
+The Stripe code lives behind a small provider interface
+([`webapp/billing/`](webapp/billing/)), so adding another payment platform such as
+Lemon Squeezy means writing one new class and registering it in
+`webapp/main.py`.
+
+### API
+
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /api/analyze` | Upload a file and get the detected issues |
+| `POST /api/jobs/{id}/clean` | Clean the file with the chosen options |
+| `GET /api/jobs/{id}/download?fmt=` | Download an artifact (paywall applies) |
+| `GET /api/billing/status` | Current plan and remaining downloads |
+| `POST /api/billing/checkout` | Open a Stripe Checkout session |
+| `POST /api/billing/confirm` | Verify a checkout session after the payment |
+| `POST /api/billing/claim` | Link a purchase to this browser |
+| `POST /api/billing/webhook` | Stripe events |
+
+Interactive documentation is available at `/api/docs`.
+
+### Data and privacy
+
+Uploaded files are deleted automatically after 24 hours (`DJ_ARTIFACT_TTL_HOURS`).
+The files are never used to train any model.
 
 ## Features
 
@@ -25,6 +117,7 @@ By default, the contact form logs submissions in simulation mode. To deliver mes
 - 🚀 **High performance** with Polars (multi-threaded, lazy evaluation)
 - 📁 **Multiple output formats**: Parquet (recommended) and CSV
 - 🎯 **Type inference** and coercion for numeric, date, boolean, and categorical columns
+- 🌐 **Web interface** with drag and drop, previews and a Stripe paywall
 - 🧪 **Comprehensive test suite** with pytest
 
 ## Installation
@@ -34,7 +127,7 @@ By default, the contact form logs submissions in simulation mode. To deliver mes
 pip install data-janitor
 
 # From source
-git clone https://github.com/yourusername/data-janitor.git
+git clone https://github.com/DC24857/data-janitor.git
 cd data-janitor
 pip install -e .
 
