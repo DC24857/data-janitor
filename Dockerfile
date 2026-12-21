@@ -16,7 +16,7 @@ WORKDIR /app
 # aprovechar la caché de capas.
 COPY pyproject.toml README.md ./
 COPY data_janitor/ ./data_janitor/
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[web]"
 
 # Código del webapp + frontend compilado en la etapa anterior.
 COPY webapp/ ./webapp/
