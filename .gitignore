@@ -155,3 +155,10 @@ quality_report.md
 # data-janitor outputs
 cleaned/
 processed/
+
+# Web app
+.data/
+webapp/frontend/dist/
+webapp/frontend/node_modules/
+.env
+.directory

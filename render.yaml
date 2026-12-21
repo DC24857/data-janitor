@@ -1,0 +1,29 @@
+# Configuración de despliegue en Render (render.com).
+# Al conectar el repositorio, Render detecta este archivo automáticamente.
+services:
+  - type: web
+    name: data-janitor
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # URL pública del servicio — Render la inyecta; ajústala si cambias el dominio.
+      - key: DJ_APP_URL
+        sync: false
+      # Cookies seguras (HTTPS obligatorio en producción).
+      - key: DJ_COOKIE_SECURE
+        value: "true"
+      # El proveedor de pruebas NUNCA debe correr en un host público:
+      # la app se niega a arrancar si no hay Stripe configurado.
+      - key: DJ_MOCK_BILLING_ENABLED
+        value: "false"
+      # Stripe — rellena estos valores en el dashboard de Render
+      # (no los pongas en este archivo: se versiona en git).
+      - key: DJ_STRIPE_SECRET_KEY
+        sync: false
+      - key: DJ_STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: DJ_STRIPE_PRICE_LIFETIME
+        sync: false
+      - key: DJ_STRIPE_PRICE_MONTHLY
+        sync: false

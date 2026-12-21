@@ -85,7 +85,7 @@ def _parse_column_as_date(series: pl.Series, formats: list[str]) -> pl.Series | 
     for fmt in formats:
         try:
             candidates.append(series.str.strptime(pl.Date, fmt, strict=False))
-        except Exception:  # an unsupported format must not break the run
+        except Exception:  # noqa: BLE001 - an unsupported format must not break the run
             continue
 
     if not candidates:
@@ -141,7 +141,7 @@ def _coerce_fill_value(value: Any, dtype: pl.DataType) -> Any | None:
     """Return *value* cast to *dtype*, or None when it does not fit that type."""
     try:
         coerced = pl.select(pl.lit(value).cast(dtype, strict=True)).to_series()[0]
-    except Exception:  # an incompatible value must not change the column type
+    except Exception:  # noqa: BLE001 - an incompatible value must not change the column type
         return None
     return coerced
 

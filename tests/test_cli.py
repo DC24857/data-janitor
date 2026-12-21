@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import polars as pl
 from typer.testing import CliRunner
 
 from data_janitor.cli import app
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 runner = CliRunner()
 
@@ -71,7 +74,10 @@ output:
 """
         config_file.write_text(config_content)
 
-        result = runner.invoke(app, ["clean", str(csv_file), "--config", str(config_file), "--output", str(tmp_path)])
+        result = runner.invoke(
+            app,
+            ["clean", str(csv_file), "--config", str(config_file), "--output", str(tmp_path)],
+        )
         assert result.exit_code == 0
 
         # Check only CSV was created
@@ -86,7 +92,19 @@ output:
         })
         df.write_csv(csv_file)
 
-        result = runner.invoke(app, ["clean", str(csv_file), "--null-strategy", "fill", "--fill-value", "-1", "--output", str(tmp_path)])
+        result = runner.invoke(
+            app,
+            [
+                "clean",
+                str(csv_file),
+                "--null-strategy",
+                "fill",
+                "--fill-value",
+                "-1",
+                "--output",
+                str(tmp_path),
+            ],
+        )
         assert result.exit_code == 0
 
     def test_init_config(self, tmp_path: Path):

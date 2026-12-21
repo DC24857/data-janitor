@@ -40,7 +40,7 @@ class TestHandleNulls:
             "c": [100, 200, 300],
         })
         config = NullHandlingConfig(strategy="drop", threshold=0.5)
-        result, removed = handle_nulls(df, config)
+        result, _removed = handle_nulls(df, config)
         # threshold=0.5 with 3 columns -> max_nulls_per_row = 1
         # Row 0: 1 null (kept), Row 1: 2 nulls (dropped), Row 2: 0 nulls (kept)
         assert len(result) == 2  # rows 0 and 2
@@ -63,7 +63,7 @@ class TestHandleNulls:
             "b": [10, None, 30],
         })
         config = NullHandlingConfig(strategy="fill", fill_value=-1, columns=["a"])
-        result, removed = handle_nulls(df, config)
+        result, _removed = handle_nulls(df, config)
         assert result["a"][1] == -1
         assert result["b"][1] is None
 
@@ -72,7 +72,7 @@ class TestHandleNulls:
             "a": [1.0, None, 3.0, None, 5.0],
         })
         config = NullHandlingConfig(strategy="interpolate")
-        result, removed = handle_nulls(df, config)
+        result, _removed = handle_nulls(df, config)
         assert result["a"][1] == 2.0
         assert result["a"][3] == 4.0
 
@@ -93,7 +93,7 @@ class TestParseDates:
             "date": ["15/01/2020", "20/03/2021", "10/07/2022"],
         })
         config = DateParsingConfig(formats=["%d/%m/%Y"])
-        result, count, parsed = parse_dates(df, config)
+        result, count, _parsed = parse_dates(df, config)
         assert count == 1
         assert result["date"].dtype == pl.Date
 
@@ -103,7 +103,7 @@ class TestParseDates:
             "date2": ["15/01/2020", "20/03/2021"],
         })
         config = DateParsingConfig(formats=["%Y-%m-%d", "%d/%m/%Y"])
-        result, count, parsed = parse_dates(df, config)
+        _result, count, _parsed = parse_dates(df, config)
         assert count == 2
 
     def test_skip_non_string_columns(self):
@@ -112,7 +112,7 @@ class TestParseDates:
             "value": [1, 2],
         })
         config = DateParsingConfig(formats=["%Y-%m-%d"])
-        result, count, parsed = parse_dates(df, config)
+        _result, count, parsed = parse_dates(df, config)
         assert count == 1
         assert "date" in parsed
         assert "value" not in parsed
@@ -120,7 +120,7 @@ class TestParseDates:
     def test_disabled(self):
         df = pl.DataFrame({"date": ["2020-01-15"]})
         config = DateParsingConfig(enabled=False)
-        result, count, parsed = parse_dates(df, config)
+        result, count, _parsed = parse_dates(df, config)
         assert count == 0
         assert result["date"].dtype == pl.String
 
@@ -152,7 +152,7 @@ class TestHandleDuplicates:
             "b": [10, 20, 99, 30],
         })
         config = DuplicateHandlingConfig(keep="last")
-        result, removed = handle_duplicates(df, config)
+        result, _removed = handle_duplicates(df, config)
         # With maintain_order=False for 'last', the last occurrence (a=2, b=99) is kept
         # The result order may vary, so check that 99 is in the result
         assert 99 in result["b"].to_list()
@@ -200,14 +200,14 @@ class TestInferTypes:
             "text": ["a", "b", "c"],
         })
         config = TypeInferenceConfig()
-        result, changed = infer_types(df, config)
+        _result, changed = infer_types(df, config)
         assert "value" in changed
         assert "text" not in changed
 
     def test_disabled(self):
         df = pl.DataFrame({"a": ["1", "2"]})
         config = TypeInferenceConfig(enabled=False)
-        result, changed = infer_types(df, config)
+        _result, changed = infer_types(df, config)
         assert changed == []
 
 
@@ -220,7 +220,7 @@ class TestCleanData:
             "value": ["100", "200", "200", "300", "400"],
         })
         config = CleaningConfig.default()
-        result_df, result = clean_data(df, config)
+        _result_df, result = clean_data(df, config)
 
         assert result.cleaned_shape[0] <= df.shape[0]
         assert result.nulls_removed >= 0
