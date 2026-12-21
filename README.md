@@ -7,7 +7,7 @@ Limpieza, normalización y validación automatizada de datasets sucios — CLI c
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white) ![Polars](https://img.shields.io/badge/Polars-CDFF00?style=flat&logo=polars&logoColor=black) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white) ![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black) ![Stripe](https://img.shields.io/badge/Stripe-635BFF?style=flat&logo=stripe&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[![Part of DC's portfolio](https://img.shields.io/badge/Portfolio-DC24857-181717?style=flat&logo=github)](https://github.com/DC24857)
+[![Portfolio](https://img.shields.io/badge/Portfolio-dc24857.github.io-16A34A?style=flat)](https://dc24857.github.io/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/david-c-273b7458/)
 
 </div>
@@ -458,6 +458,6 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-<sub>Parte de mi portafolio · [Ver más proyectos](https://github.com/DC24857) · [LinkedIn](https://www.linkedin.com/in/david-c-273b7458/)</sub>
+<sub>Parte de mi portafolio · [Ver portafolio](https://dc24857.github.io/) · [LinkedIn](https://www.linkedin.com/in/david-c-273b7458/)</sub>
 
 </div>
