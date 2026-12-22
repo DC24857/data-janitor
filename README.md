@@ -4,6 +4,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Tests](https://img.shields.io/badge/tests-pytest-green)](https://pytest.org/)
 
+> 🇲🇽 **¿Tus datos están sucios y necesitas limpiarlos a escala?** Instalo y configuro data-janitor en tu pipeline: profiling automático, limpieza con Polars y reportes de calidad reproducibles. Proyectos desde **$5,000 MXN** · [Landing](https://dc24857.github.io/data-janitor-landing/) · 📧 chadviper0@gmail.com · [Portafolio](https://dc24857.github.io/)
+>
+> *Need messy CSV/Excel data cleaned and profiled at scale? I deploy and configure data-janitor in your pipeline. From $300 USD per project.*
+
 A powerful CLI tool for cleaning messy CSV/Excel data with automated quality reports. Built with **Polars** for blazing-fast data processing and **Typer** for a delightful command-line experience.
 
 It also ships a **monetizable web application**: drag and drop a dirty CSV, review the errors detected in a preview, and download the clean file. A Stripe paywall gates the bulk exports.
