@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-    {name = "Data Janitor Team", email = "team@datajanitor.example"}
+    {name = "DC24857", email = "chadviper0@gmail.com"}
 ]
 keywords = ["data-cleaning", "csv", "excel", "polars", "data-quality", "etl"]
 classifiers = [
@@ -32,6 +32,11 @@ dependencies = [
     "rich>=13.7.0",
     "fastexcel>=0.9.0",
 ]
+
+[project.urls]
+Homepage = "https://dc24857.github.io/data-janitor-landing/"
+Repository = "https://github.com/DC24857/data-janitor"
+"Bug Tracker" = "https://github.com/DC24857/data-janitor/issues"
 
 [project.optional-dependencies]
 web = [
